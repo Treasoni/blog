@@ -1,86 +1,52 @@
-# 🍥Fuwari
+# 博客写作指南
 
-基于 [Astro](https://astro.build) 开发的静态博客模板。
+[返回个人博客首页说明](../README.md)
 
-[**🖥️在线预览（Vercel）**](https://fuwari.vercel.app)
+## 选择文章目录
 
-![Preview Image](https://raw.githubusercontent.com/saicaca/resource/main/fuwari/home.png)
+短文可以用 `pnpm new-post reading-notes` 创建单个 Markdown 文件。需要配图时，用 `pnpm new-post reading-notes/index` 创建独立目录。两种写法对应同一个文章地址，选一种即可。
 
-## ✨ 功能特性
+```text
+src/content/posts/reading-notes/
+├── index.md
+├── cover.jpg
+└── diagram.png
+```
 
-- [x] 基于 Astro 和 Tailwind CSS 开发
-- [x] 流畅的动画和页面过渡
-- [x] 亮色 / 暗色模式
-- [x] 自定义主题色和横幅图片
-- [x] 响应式设计
-- [ ] 评论
-- [x] 搜索
-- [x] 文内目录
+## 填写文章信息
 
-## 👀 要求
+下面是一篇带封面的草稿。将示例日期改成实际发布日期，图片文件名换成自己的。如果没有封面，删除 `image` 一行即可。
 
-- Node.js <= 22
-- pnpm <= 9
+```markdown
+---
+title: 我是怎样整理读书笔记的
+published: 2026-12-25
+description: 从摘录原文到写下自己的问题，记录一次笔记整理过程。
+category: 阅读
+tags: [读书笔记, 写作]
+image: ./cover.jpg
+draft: true
+---
 
-## 🚀 使用方法 1
+## 先记下一个问题
 
-使用 [create-fuwari](https://github.com/L4Ph/create-fuwari) 在本地初始化项目。
+读完一章后，我会合上书，试着用自己的话回答一个问题。
+
+![从摘录到复盘的三个步骤](./diagram.png)
+```
+
+标题和发布日期是必填项。每篇文章可以有一个分类和多个标签。后续修订时可加上 `updated`，保留原来的 `published`。更多排版示例见 [Markdown 示例](../src/content/posts/markdown.md)和[扩展语法](../src/content/posts/markdown-extended.md)。
+
+## 从草稿到发布
+
+1. 用 `pnpm dev` 阅读草稿，检查目录、封面和正文图片。私人材料先留在根目录的 `private/` 或 `drafts/`，只将准备公开的内容移到文章目录。
+2. 确认可以发布后，将 `draft` 改为 `false`。运行 `pnpm check`、`pnpm build` 和 `pnpm preview`，用文章标题测试站内搜索。
+3. 只暂存本次文章和配图，核对文件列表与正文。下面的命令适用于上面的独立目录示例。
 
 ```sh
-# npm
-npm create fuwari@latest
-
-# yarn
-yarn create fuwari
-
-# pnpm
-pnpm create fuwari@latest
-
-# bun
-bun create fuwari@latest
-
-# deno
-deno run -A npm:create-fuwari@latest
+git add -- src/content/posts/reading-notes/
+git diff --cached --stat
+git diff --cached
 ```
 
-1. 通过配置文件 `src/config.ts` 自定义博客
-2. 执行 `pnpm new-post <filename>` 创建新文章，并在 `src/content/posts/` 目录中编辑
-3. 参考[官方指南](https://docs.astro.build/zh-cn/guides/deploy/)将博客部署至 Vercel, Netlify, GitHub Pages 等；部署前需编辑 `astro.config.mjs` 中的站点设置。
-
-## 🚀 使用方法 2
-
-1. 使用此模板[生成新仓库](https://github.com/saicaca/fuwari/generate)或 Fork 此仓库
-2. 进行本地开发，Clone 新的仓库，执行 `pnpm install` 和 `pnpm add sharp` 以安装依赖  
-   - 若未安装 [pnpm](https://pnpm.io)，执行 `npm install -g pnpm`
-3. 通过配置文件 `src/config.ts` 自定义博客
-4. 执行 `pnpm new-post <filename>` 创建新文章，并在 `src/content/posts/` 目录中编辑
-5. 参考[官方指南](https://docs.astro.build/zh-cn/guides/deploy/)将博客部署至 Vercel, Netlify, GitHub Pages 等；部署前需编辑 `astro.config.mjs` 中的站点设置。
-
-## ⚙️ 文章 Frontmatter
-
-```yaml
----
-title: My First Blog Post
-published: 2023-09-09
-description: This is the first post of my new Astro blog.
-image: ./cover.jpg
-tags: [Foo, Bar]
-category: Front-end
-draft: false
-lang: jp      # 仅当文章语言与 `config.ts` 中的网站语言不同时需要设置
----
-```
-
-## 🧞 指令
-
-下列指令均需要在项目根目录执行：
-
-| Command                           | Action                            |
-|:----------------------------------|:----------------------------------|
-| `pnpm install` 并 `pnpm add sharp` | 安装依赖                              |
-| `pnpm dev`                        | 在 `localhost:4321` 启动本地开发服务器      |
-| `pnpm build`                      | 构建网站至 `./dist/`                   |
-| `pnpm preview`                    | 本地预览已构建的网站                        |
-| `pnpm new-post <filename>`        | 创建新文章                             |
-| `pnpm astro ...`                  | 执行 `astro add`, `astro check` 等指令 |
-| `pnpm astro --help`               | 显示 Astro CLI 帮助                   |
+确认内容后再提交并推送。推送会更新 GitHub 仓库，网站上线时间取决于部署配置。
