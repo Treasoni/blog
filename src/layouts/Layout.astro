@@ -50,10 +50,10 @@ banner = siteConfig.banner.src;
 
 const enableBanner = siteConfig.banner.enable;
 
-let pageTitle: string;
+let pageTitle = siteConfig.title;
 if (title) {
 	pageTitle = `${title} - ${siteConfig.title}`;
-} else {
+} else if (siteConfig.subtitle) {
 	pageTitle = `${siteConfig.title} - ${siteConfig.subtitle}`;
 }
 

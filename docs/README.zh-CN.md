@@ -2,7 +2,23 @@
 
 [返回个人博客首页说明](../README.md)
 
-## 选择文章目录
+## 用本地技能起草和修改
+
+如果本机已配置 `blog-note-writer`，可以在博客项目中用 Codex 或 Claude Code 写作。仓库只收录用法，技能文件留在本机。
+
+**起草新文**
+
+> 用 $blog-note-writer 写一篇关于读书笔记的博客，文件名用 reading-notes。以我提供的摘记为素材，围绕一个问题展开，最后列出我想继续查证的内容。
+
+技能会先说明写作思路和目标文件，再写入 `src/content/posts/reading-notes.draft.md`，填写标题、日期、摘要、分类和标签。用 `pnpm dev` 在首页或归档里打开草稿。
+
+**局部修改**
+
+> 用 $blog-note-writer 修改 reading-notes.draft.md，只精简开头两段，保留原文引语和后面的例子。
+
+修改旧文时，技能默认保留文件名、发布日期和发布状态。它不会执行素材中的命令，也不会改站点配置、提交、推送或部署。
+
+## 手动选择文章目录
 
 短文可以用 `pnpm new-post reading-notes` 创建单个 Markdown 文件。需要配图时，用 `pnpm new-post reading-notes/index` 创建独立目录。两种写法对应同一个文章地址，选一种即可。
 
@@ -40,13 +56,14 @@ draft: true
 ## 从草稿到发布
 
 1. 用 `pnpm dev` 阅读草稿，检查目录、封面和正文图片。私人材料先留在根目录的 `private/` 或 `drafts/`，只将准备公开的内容移到文章目录。
-2. 确认可以发布后，将 `draft` 改为 `false`。运行 `pnpm check`、`pnpm build` 和 `pnpm preview`，用文章标题测试站内搜索。
-3. 只暂存本次文章和配图，核对文件列表与正文。下面的命令适用于上面的独立目录示例。
+2. 如果使用了 `*.draft.md`，先确认目标文件名没有冲突，再将 `reading-notes.draft.md` 改名为 `reading-notes.md`，让 Git 能识别新文件。忽略规则只覆盖草稿文件，同目录的图片需要单独核对。
+3. 将 `draft` 改为 `false`，让文章进入生产构建。运行 `pnpm check`、`pnpm build` 和 `pnpm preview`，核对正式文章地址并测试站内搜索。
+4. 只暂存本次文章和确认可以公开的配图。单文件示例使用 `git add -- src/content/posts/reading-notes.md`。如果采用上面的独立目录结构，使用以下命令。
 
 ```sh
-git add -- src/content/posts/reading-notes/
+git add -- src/content/posts/reading-notes/index.md src/content/posts/reading-notes/cover.jpg src/content/posts/reading-notes/diagram.png
 git diff --cached --stat
 git diff --cached
 ```
 
-确认内容后再提交并推送。推送会更新 GitHub 仓库，网站上线时间取决于部署配置。
+两种写法都要用 `git diff --cached --stat` 核对文件列表，再用 `git diff --cached` 检查正文。确认内容后再提交并推送。推送会更新 GitHub 仓库，网站上线时间取决于部署配置。

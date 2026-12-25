@@ -1,6 +1,6 @@
-# Treasoni 的个人博客
+# 向往自由的个人博客
 
-这里是我写文章、整理笔记和维护个人博客的地方。文章用 Markdown 编写，和配图一起保存在仓库里。网站由 Astro 生成，支持按标签和分类浏览、全文搜索及 RSS 订阅。
+这里记录我的学习笔记和实践经历。文章用 Markdown 编写，网站由 Astro 生成，默认使用简体中文。你可以在归档里按分类或标签浏览文章，也可以使用全文搜索和 RSS 订阅。
 
 [浏览文章](src/content/posts/) · [写作指南](docs/README.zh-CN.md) · [关于页](src/content/spec/about.md)
 
@@ -17,13 +17,23 @@ pnpm dev
 
 ## 写一篇文章
 
+### 使用本地写作技能
+
+我在本地的 Codex 和 Claude Code 中使用 `blog-note-writer` 整理素材、起草文章和修改旧文。例如，在 Codex 中可以这样提问。
+
+> 用 $blog-note-writer 把下面的读书笔记整理成一篇博客草稿。保留我的疑问，把书中观点和自己的理解分开写。
+
+新稿默认保存在 `src/content/posts/文章名.draft.md`，并设置 `draft: true`。用 `pnpm dev` 即可预览。技能只写指定的文章，提交和发布由我自己决定。技能文件仅保存在本地，克隆仓库后也可以直接手动写作。
+
+### 手动新建文章
+
 ```sh
 pnpm new-post my-post/index
 ```
 
 打开 `src/content/posts/my-post/index.md`，将标题改成文章名，配图放在同一目录。文件夹名会出现在文章网址里，发布后尽量保持不变。
 
-**新文章默认会进入生产构建。** 尚未写完时，将文件开头的 `draft` 改为 `true`。私人笔记和附件请放在仓库根目录的 `drafts/` 或 `private/`，这两个目录已由 [.gitignore](.gitignore) 排除。仅设置 `draft: true` 无法阻止 Git 提交文件。
+**`pnpm new-post` 默认生成正式文章。** 尚未写完时，将文件开头的 `draft` 改为 `true`。这只会让生产构建排除草稿。要让 Git 同时忽略新稿，可使用 `*.draft.md` 文件名。私人笔记和附件请放在仓库根目录下已被 [.gitignore](.gitignore) 排除的 `drafts/` 或 `private/` 中。
 
 ## 维护站点
 
