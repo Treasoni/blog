@@ -2,18 +2,20 @@
 
 这里记录我的学习笔记和实践经历。文章用 Markdown 编写，网站由 Astro 生成，默认使用简体中文。你可以在归档里按分类或标签浏览文章，也可以使用全文搜索和 RSS 订阅。
 
-[浏览文章](src/content/posts/) · [写作指南](docs/README.zh-CN.md) · [关于页](src/content/spec/about.md)
+**[项目使用指南](docs/README.zh-CN.md)** · [浏览文章](src/content/posts/) · [关于页](src/content/spec/about.md) · [查看构建结果](https://github.com/Treasoni/blog/actions)
+
+第一次使用可以跟着指南[写一篇草稿](docs/README.zh-CN.md#写第一篇草稿)，再[检查并提交文章](docs/README.zh-CN.md#检查并提交文章)。要更新服务器上的网站，请先[下载并核对网页包](docs/README.zh-CN.md#下载并核对网页包)。
 
 ## 本地预览
 
-建议使用 Node.js 22 和项目指定的 pnpm 9.14.4。在仓库根目录运行以下命令。
+建议使用 Node.js 22 和项目指定的 pnpm 9.14.4。在仓库根目录运行以下命令。还没有安装 pnpm 时，可参考[首次运行](docs/README.zh-CN.md#首次运行)。
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开终端显示的地址，通常是 [localhost:4321](http://localhost:4321)。修改文章后可以直接在浏览器查看效果。
+打开终端显示的地址，通常是 [localhost:4321](http://localhost:4321)。开发模式会显示草稿，搜索使用模拟结果。要测试真实搜索，请按下文构建并预览。
 
 ## 写一篇文章
 
@@ -47,12 +49,14 @@ pnpm new-post my-post/index
 ## 发布前检查
 
 ```sh
-pnpm check
-pnpm build
+pnpm run check
+pnpm run build
 pnpm preview
 ```
 
-构建会将静态网站和 Pagefind 搜索索引写入 `dist/`。在预览中检查文章链接、图片和搜索结果。首次上线前，记得用实际域名替换配置里的示例地址，并核对个人资料和示例文章。
+构建会将静态网站和 Pagefind 搜索索引写入 `dist/`。在预览中检查文章链接、图片和搜索结果。当前站点地址是 [https://blog.mindlab.top/](https://blog.mindlab.top/)，首次上线前请核对个人资料和示例文章。
+
+推送到 `main` 后，GitHub Actions 会运行三个工作流。其中 [Build blog](https://github.com/Treasoni/blog/actions/workflows/blog.yml) 生成 `blog-dist` 网页包，保留 14 天。仓库里的工作流只负责检查和打包，服务器部署需要单独完成。
 
 ## 主题与许可
 
