@@ -2,7 +2,7 @@ name: Build blog
 
 on:
   push:
-    branches: [main, ci/blog-actions]
+    branches: [main]
 
 permissions:
   contents: read
