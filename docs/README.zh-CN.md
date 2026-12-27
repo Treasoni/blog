@@ -210,7 +210,7 @@ git rev-parse HEAD
 | --- | --- | --- |
 | [Code quality](../.github/workflows/biome.yml) | 推送到 `main` 或向其发起合并请求 | 使用 Biome 2.2.5 检查 `src/`。 |
 | [Build and Check](../.github/workflows/build.yml) | 推送到 `main` 或向其发起合并请求 | 在 Node.js 22、24 上各执行一次 Astro 检查和一次网页构建，共四项任务。 |
-| [Build blog](../.github/workflows/blog.yml) | 推送到 `main` | 使用 Node.js 22 和 pnpm 9.14.4 构建网页和搜索索引，记录提交编号。浏览器搜索测试通过后才会上传 `blog-dist`。 |
+| [Build blog](../.github/workflows/blog.yml) | 推送到 `main` | 使用 Node.js 22 和 pnpm 9.14.4 构建网页和搜索索引，记录提交编号。搜索测试通过后上传 `blog-dist`，再下载、解压、校验并复测搜索。 |
 
 三个工作流共六项任务。仅修改文档并推送到 `main` 也会触发构建。连续推送时，较早的 `Build blog` 运行可能被取消，请查看目标提交的状态。
 
@@ -229,6 +229,21 @@ pnpm run test:search
 [搜索测试](../tests/search.spec.js)从关于页选取仍在正文中的中文词，检查搜索结果能否打开对应页面。新增文章可以改变排名。若重写关于页后所有测试词都已移除，请同步更新测试文件中的 `chinese` 词表。
 
 ## 下载并核对网页包
+
+### 上传后的自动校验
+
+在 `Build blog` 的 **Upload blog-dist** 后查看以下步骤。**即使后续校验失败，已上传的包也可能显示在 Artifacts 中。请只使用整个工作流成功的网页包。**
+
+1. **Set aside the original build** 移走原来的 `dist/`，避免构建文件混入解压目录。
+2. **Download and extract blog-dist** 按刚上传的产物 ID 下载，校验 SHA-256，并解压到新的 `dist/`。摘要不匹配会让工作流失败。
+3. **Verify downloaded blog-dist** 逐文件比对两个目录，再用[校验脚本](../scripts/verify-blog-dist.py)核对 `__build.txt`、RSS 文章、站点地图和 Pagefind 收录页面。校验以实际生成的页面为准，新增文章后无需手动改数量。
+4. **Test Chinese search in downloaded blog-dist** 使用解压后的网页重新运行中文搜索及桌面、手机视口测试。
+
+如需在本地复查解压包的提交号与页面索引，可在仓库根目录执行以下命令，将目录和 `COMMIT_SHA` 换成实际解压目录和目标运行的完整提交号。脚本使用 Python 3.10 及以上版本的标准库。
+
+```sh
+python3 scripts/verify-blog-dist.py ../blog-dist-RUN_ID COMMIT_SHA
+```
 
 ### 用浏览器下载
 
