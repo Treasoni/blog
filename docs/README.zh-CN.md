@@ -210,9 +210,23 @@ git rev-parse HEAD
 | --- | --- | --- |
 | [Code quality](../.github/workflows/biome.yml) | 推送到 `main` 或向其发起合并请求 | 使用 Biome 2.2.5 检查 `src/`。 |
 | [Build and Check](../.github/workflows/build.yml) | 推送到 `main` 或向其发起合并请求 | 在 Node.js 22、24 上各执行一次 Astro 检查和一次网页构建，共四项任务。 |
-| [Build blog](../.github/workflows/blog.yml) | 推送到 `main` | 使用 Node.js 22 和 pnpm 9.14.4，构建网页及搜索索引，检查首页和搜索脚本，记录提交编号并上传 `blog-dist`。 |
+| [Build blog](../.github/workflows/blog.yml) | 推送到 `main` | 使用 Node.js 22 和 pnpm 9.14.4 构建网页和搜索索引，记录提交编号。浏览器搜索测试通过后才会上传 `blog-dist`。 |
 
 三个工作流共六项任务。仅修改文档并推送到 `main` 也会触发构建。连续推送时，较早的 `Build blog` 运行可能被取消，请查看目标提交的状态。
+
+### 复现中文搜索测试
+
+展开 `Build blog` 的 **Test Chinese search in the built site** 步骤，可以查看 20 个查询和桌面、手机搜索框的测试结果。若测试失败，这次运行会停在上传之前。请先查看失败的查询词或页面，再在仓库根目录复现。
+
+```sh
+pnpm exec playwright install --only-shell chromium
+pnpm run build
+pnpm run test:search
+```
+
+首次使用或升级 Playwright 后运行第一条命令。测试会自动启动并关闭 `127.0.0.1:4173` 上的预览服务，读取本次构建的 `dist/`。修改文章或搜索功能后，先重新构建再测试。
+
+[搜索测试](../tests/search.spec.js)从关于页选取仍在正文中的中文词，检查搜索结果能否打开对应页面。新增文章可以改变排名。若重写关于页后所有测试词都已移除，请同步更新测试文件中的 `chinese` 词表。
 
 ## 下载并核对网页包
 
