@@ -212,7 +212,7 @@ git rev-parse HEAD
 | [Build and Check](../.github/workflows/build.yml) | 推送到 `main` 或向其发起合并请求 | 在 Node.js 22、24 上各执行一次 Astro 检查和一次网页构建，共四项任务。 |
 | [Build blog](../.github/workflows/blog.yml) | 推送到 `main` | 使用 Node.js 22 和 pnpm 9.14.4 构建网页和搜索索引，记录提交编号。搜索测试通过后上传 `blog-dist`，再下载、解压、校验并复测搜索。 |
 
-三个工作流共六项任务。仅修改文档并推送到 `main` 也会触发构建。连续推送时，较早的 `Build blog` 运行可能被取消，请查看目标提交的状态。
+正常推送时，三个工作流共六项任务通过，额外的清理任务 **Delete failed blog-dist** 显示为跳过。仅修改文档并推送到 `main` 也会触发构建。连续推送时，较早的 `Build blog` 运行可能被取消，请查看目标提交的状态。
 
 ### 复现中文搜索测试
 
@@ -232,12 +232,16 @@ pnpm run test:search
 
 ### 上传后的自动校验
 
-在 `Build blog` 的 **Upload blog-dist** 后查看以下步骤。**即使后续校验失败，已上传的包也可能显示在 Artifacts 中。请只使用整个工作流成功的网页包。**
+在 `Build blog` 的 **Upload blog-dist** 后查看以下步骤。请等到整个工作流成功后再使用网页包。
 
 1. **Download uploaded blog-dist** 按上传步骤返回的产物 ID 直接下载 ZIP。若 GitHub 暂时无法提供该文件，最多重试 4 次。
 2. **Verify SHA-256 and extract blog-dist** 将 ZIP 的 SHA-256 与上传时的值比对。校验通过后，移走原来的 `dist/`，解压到新目录，避免混入原构建的文件。
 3. **Verify downloaded blog-dist** 逐文件比对两个目录，再用[校验脚本](../scripts/verify-blog-dist.py)核对 `__build.txt`、RSS 文章、站点地图和 Pagefind 收录页面。校验以实际生成的页面为准，新增文章后无需手动改数量。
 4. **Test Chinese search in downloaded blog-dist** 使用解压后的网页重新运行中文搜索及桌面、手机视口测试。
+
+以上任一步骤失败时，**Delete failed blog-dist** 会核对产物 ID、名称和运行编号，只删除本次上传的 `blog-dist`。清理成功后，原构建仍显示失败，展开第一个报错步骤即可排查原因。上传前失败或运行被取消时，清理任务会跳过。
+
+删除权限只授予清理任务。若 GitHub 接口持续不可用、权限不足或产物信息不匹配，清理任务会报错，网页包可能仍在 Artifacts 中。请勿部署该包。
 
 如需在本地复查解压包的提交号与页面索引，可在仓库根目录执行以下命令，将目录和 `COMMIT_SHA` 换成实际解压目录和目标运行的完整提交号。脚本使用 Python 3.10 及以上版本的标准库。
 
@@ -306,5 +310,5 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory ../blog-dist-RUN_ID
 | 本机图片正常，构建报错或线上图片丢失 | 核对大小写和相对路径，检查图片是否随文章一起提交。文章封面与头像的路径起点不同。 |
 | 搜索结果总是相同或没有结果 | 开发模式使用模拟数据。请重新执行 `pnpm run build` 和 `pnpm preview`。线上检查 `/pagefind/pagefind.js` 能否访问，并确认已上传完整索引。 |
 | `Code quality` 失败 | 运行 `pnpm exec biome ci ./src` 查看具体文件和行号。需要自动修复时先保存其他改动，运行 `pnpm lint` 后检查 `git diff`。 |
-| 工作流失败或找不到 `blog-dist` | 打开失败的任务，展开第一个报错步骤。核对是否为 `main` 的 `Build blog`、是否成功及是否过期。过期后可在有权限时重新运行目标构建。 |
+| 工作流失败或找不到 `blog-dist` | 核对是否为 `main` 的 `Build blog`，检查首个报错步骤和清理任务日志。上传后验证失败的包会自动清理，成功的包保留 14 天。过期后可在有权限时重新运行目标构建。 |
 | GitHub 已通过，线上仍是旧文章 | 对比提交编号、网页包及线上 `__build.txt`。不同则检查部署任务与网站根目录，一致时再检查浏览器或 CDN 缓存。 |

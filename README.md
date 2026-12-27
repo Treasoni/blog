@@ -56,7 +56,7 @@ pnpm preview
 
 构建会将静态网站和 Pagefind 搜索索引写入 `dist/`。在预览中检查文章链接、图片和搜索结果。当前站点地址是 [https://blog.mindlab.top/](https://blog.mindlab.top/)，首次上线前请核对个人资料和示例文章。
 
-推送到 `main` 后，GitHub Actions 会运行三个工作流。[Build blog](https://github.com/Treasoni/blog/actions/workflows/blog.yml) 在[中文搜索测试](docs/README.zh-CN.md#复现中文搜索测试)通过后上传 `blog-dist`，再自动下载、解压、[校验网页包](docs/README.zh-CN.md#上传后的自动校验)并复测搜索。请使用整个工作流成功的网页包，保留期为 14 天。服务器部署需要单独完成。
+推送到 `main` 后，GitHub Actions 会运行三个工作流。[Build blog](https://github.com/Treasoni/blog/actions/workflows/blog.yml) 在[中文搜索测试](docs/README.zh-CN.md#复现中文搜索测试)通过后上传 `blog-dist`，再自动下载、解压、[校验网页包](docs/README.zh-CN.md#上传后的自动校验)并复测搜索。上传后的验证失败时，工作流会自动清理本次上传的包。请使用成功运行的网页包，保留期为 14 天。服务器部署需要单独完成。
 
 ## 主题与许可
 

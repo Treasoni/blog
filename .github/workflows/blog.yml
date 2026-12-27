@@ -16,6 +16,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      validation_failed: >-
+        ${{ steps.download.outcome == 'failure' ||
+            steps.extract.outcome == 'failure' ||
+            steps.verify.outcome == 'failure' ||
+            steps.search.outcome == 'failure' }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -54,6 +61,7 @@ jobs:
           overwrite: true
 
       - name: Download uploaded blog-dist
+        id: download
         env:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
@@ -69,6 +77,7 @@ jobs:
           exit 1
 
       - name: Verify SHA-256 and extract blog-dist
+        id: extract
         env:
           ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
         run: |
@@ -79,9 +88,47 @@ jobs:
           unzip -q "$archive" -d dist
 
       - name: Verify downloaded blog-dist
+        id: verify
         run: |
           diff -qr "$RUNNER_TEMP/blog-build" dist
           python3 scripts/verify-blog-dist.py dist "$GITHUB_SHA"
 
       - name: Test Chinese search in downloaded blog-dist
+        id: search
         run: npx --yes pnpm@9.14.4 run test:search
+
+  cleanup:
+    name: Delete failed blog-dist
+    needs: build
+    if: >-
+      failure() && needs.build.result == 'failure' &&
+      needs.build.outputs.validation_failed == 'true' &&
+      needs.build.outputs.artifact_id != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: Check ownership and delete this run's artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: |
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]] || exit 1
+          endpoint="repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID"
+          for delay in 0 1 2 4 8; do
+            sleep "$delay"
+            if ! identity=$(gh api "$endpoint" --jq '[.id, .name, .workflow_run.id] | join(":")'); then
+              continue
+            fi
+            if [[ "$identity" != "$ARTIFACT_ID:blog-dist:$GITHUB_RUN_ID" ]]; then
+              echo "::error::Refusing to delete an artifact that does not match this run."
+              exit 1
+            fi
+            if gh api --method DELETE "$endpoint"; then
+              echo "Deleted blog-dist artifact $ARTIFACT_ID from run $GITHUB_RUN_ID"
+              exit 0
+            fi
+          done
+          echo "::error::Could not delete blog-dist artifact $ARTIFACT_ID from run $GITHUB_RUN_ID"
+          exit 1
