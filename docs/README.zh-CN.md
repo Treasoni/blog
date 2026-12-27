@@ -234,8 +234,8 @@ pnpm run test:search
 
 在 `Build blog` 的 **Upload blog-dist** 后查看以下步骤。**即使后续校验失败，已上传的包也可能显示在 Artifacts 中。请只使用整个工作流成功的网页包。**
 
-1. **Set aside the original build** 移走原来的 `dist/`，避免构建文件混入解压目录。
-2. **Download and extract blog-dist** 按刚上传的产物 ID 下载，校验 SHA-256，并解压到新的 `dist/`。摘要不匹配会让工作流失败。
+1. **Download uploaded blog-dist** 按上传步骤返回的产物 ID 直接下载 ZIP。若 GitHub 暂时无法提供该文件，最多重试 4 次。
+2. **Verify SHA-256 and extract blog-dist** 将 ZIP 的 SHA-256 与上传时的值比对。校验通过后，移走原来的 `dist/`，解压到新目录，避免混入原构建的文件。
 3. **Verify downloaded blog-dist** 逐文件比对两个目录，再用[校验脚本](../scripts/verify-blog-dist.py)核对 `__build.txt`、RSS 文章、站点地图和 Pagefind 收录页面。校验以实际生成的页面为准，新增文章后无需手动改数量。
 4. **Test Chinese search in downloaded blog-dist** 使用解压后的网页重新运行中文搜索及桌面、手机视口测试。
 
